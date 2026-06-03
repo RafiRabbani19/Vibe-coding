@@ -1,10 +1,13 @@
 import { defineConfig } from "drizzle-kit";
 
 export default defineConfig({
-  dialect: "mysql",
-  schema: "./src/db/schema.ts",
   out: "./drizzle",
+  schema: "./src/db/schema.ts",
+  dialect: "mysql",
   dbCredentials: {
-    url: process.env.DATABASE_URL || "mysql://root:yourpassword@localhost:3306/vibe_db",
+    host: process.env.DB_HOST || "localhost",
+    user: process.env.DB_USER || "root",
+    password: process.env.DB_PASSWORD || "",
+    database: process.env.DB_NAME || "project",
   },
 });
