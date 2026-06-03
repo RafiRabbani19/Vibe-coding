@@ -8,6 +8,13 @@
       "when": 1780486034757,
       "tag": "0000_sleepy_ricochet",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1780487302491,
+      "tag": "0001_aspiring_boomerang",
+      "breakpoints": true
     }
   ]
 }

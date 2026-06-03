@@ -1,87 +1,129 @@
-# Planning: Inisialisasi Proyek Web Service dengan Bun, ElysiaJS, Drizzle ORM, dan MySQL
+# Planning: Implementasi Fitur Registrasi User Baru (ElysiaJS + Drizzle + MySQL)
 
-Dokumen ini berisi panduan tingkat tinggi (high-level planning) untuk menginisialisasi proyek backend baru di folder ini. Panduan ini dirancang agar mudah dipahami dan dieksekusi oleh programmer lain atau model AI.
-
----
-
-## 1. Spesifikasi Stack Teknologi
-* **Runtime**: [Bun](https://bun.sh/)
-* **Web Framework**: [ElysiaJS](https://elysiajs.com/)
-* **ORM**: [Drizzle ORM](https://orm.drizzle.team/)
-* **Database**: MySQL (menggunakan driver `mysql2`)
+Dokumen ini berisi panduan perencanaan langkah demi langkah untuk mengimplementasikan fitur registrasi user. Panduan ini dirancang untuk junior programmer atau model AI agar dapat mengimplementasikan fitur ini dengan standar yang konsisten.
 
 ---
 
-## 2. Struktur Folder yang Direkomendasikan
+## 1. Spesifikasi Fitur
+
+### A. Skema Tabel `users`
+Tabel `users` didefinisikan pada database MySQL menggunakan Drizzle ORM dengan spesifikasi:
+* `id`: Integer, auto increment, primary key.
+* `name`: Varchar(255), not null.
+* `email`: Varchar(255), not null, unique.
+* `password`: Varchar(255), not null (berisi hash dari bcrypt).
+* `created_at`: Timestamp, default `current_timestamp`.
+
+### B. Endpoint API Registrasi
+* **Endpoint**: `POST /api/users`
+* **Request Body**:
+  ```json
+  {
+    "name": "Eko",
+    "email": "eko@localhost",
+    "password": "rahasia"
+  }
+  ```
+* **Response Body (Success - HTTP 201 Created)**:
+  ```json
+  {
+    "data": "OK"
+  }
+  ```
+* **Response Body (Error - Email Sudah Terdaftar - HTTP 400 Bad Request)**:
+  ```json
+  {
+    "error": "Email sudah terdaftar"
+  }
+  ```
+
+---
+
+## 2. Struktur Folder & Berkas Baru
+Pastikan struktur penamaan file mengikuti pola modular berikut di dalam direktori `src`:
 ```text
-├── src/
-│   ├── db/
-│   │   ├── index.ts          # Inisialisasi koneksi database (Drizzle + Client)
-│   │   └── schema.ts         # Definisi skema tabel database
-│   ├── routes/               # Modular router/controller (opsional, untuk kerapihan)
-│   └── index.ts              # Entry point aplikasi ElysiaJS
-├── drizzle/                  # Folder output migrasi SQL (dihasilkan oleh drizzle-kit)
-├── .env                      # File konfigurasi environment (tidak masuk git)
-├── .env.example              # Template variabel environment
-├── drizzle.config.ts         # Konfigurasi Drizzle Kit untuk migrasi
-├── package.json              # Manajer proyek & dependensi
-└── tsconfig.json             # Konfigurasi TypeScript
+src/
+├── db/
+│   └── schema.ts           # Edit: tambahkan definisi tabel users
+├── services/
+│   └── users-service.ts    # Baru: logika bisnis registrasi (hash & DB query)
+├── routes/
+│   └── users-route.ts      # Baru: definisi routing Elysia & schema validator
+└── index.ts                # Edit: pasang route ke aplikasi utama
 ```
 
 ---
 
-## 3. Langkah-Langkah Implementasi
+## 3. Tahapan Implementasi
 
-### Langkah 1: Inisialisasi Proyek Bun
-* Inisialisasi proyek TypeScript kosong menggunakan perintah bawaan Bun (`bun init`).
-* Sesuaikan konfigurasi `tsconfig.json` bawaan jika diperlukan.
-
-### Langkah 2: Instalasi Dependensi
-* **Dependensi Utama**:
-  * `elysia` (Web framework)
-  * `drizzle-orm` (ORM)
-  * `mysql2` (Database client driver untuk MySQL)
-* **Dependensi Pengembangan (Dev Dependencies)**:
-  * `drizzle-kit` (CLI tool untuk mengelola migrasi)
-  * `@types/node` (Type definitions untuk Node/Bun)
-
-### Langkah 3: Konfigurasi Environment & Database Connection
-* Buat file `.env` dan `.env.example` yang mendefinisikan variabel koneksi database MySQL:
-  ```env
-  DATABASE_URL=mysql://user:password@localhost:3306/db_name
-  PORT=3000
+### Langkah 1: Inisialisasi Dependensi Hashing
+Kita membutuhkan modul untuk melakukan hashing password menggunakan bcrypt.
+* Jalankan perintah berikut untuk menginstal `bcryptjs` (lebih aman dan stabil untuk dijalankan di berbagai OS tanpa perlu kompilasi C++):
+  ```bash
+  bun add bcryptjs
+  bun add -d @types/bcryptjs
   ```
-* Buat file konfigurasi database di `src/db/index.ts` untuk menginisialisasi client `mysql2` dengan koneksi pool dan menghubungkannya dengan Drizzle ORM.
 
-### Langkah 4: Pembuatan Skema Database & Konfigurasi Drizzle Kit
-* Definisikan setidaknya satu tabel contoh (misalnya tabel `users` atau `tasks`) di `src/db/schema.ts` menggunakan tipe data MySQL yang disediakan oleh Drizzle.
-* Buat file konfigurasi `drizzle.config.ts` di root folder. Konfigurasi ini mengarahkan Drizzle Kit ke file skema (`src/db/schema.ts`), folder output migrasi (`drizzle/`), dan detail database MySQL dari `.env`.
+### Langkah 2: Tambahkan Skema Tabel `users`
+* Buka berkas [src/db/schema.ts](file:///d:/downloads/project/src/db/schema.ts).
+* Impor fungsi-fungsi MySQL yang diperlukan dari `drizzle-orm/mysql-core` (seperti `mysqlTable`, `int`, `varchar`, `timestamp`).
+* Definisikan tabel `users` dengan constraint `unique()` pada kolom `email`.
+* Contoh deklarasi skema:
+  ```typescript
+  import { mysqlTable, int, varchar, timestamp } from "drizzle-orm/mysql-core";
+  import { sql } from "drizzle-orm";
 
-### Langkah 5: Eksekusi Migrasi Database
-* Tambahkan script di `package.json` untuk mempermudah eksekusi Drizzle Kit:
-  * Script untuk generate migrasi berdasarkan skema: `drizzle-kit generate`
-  * Script untuk push/run migrasi langsung ke database: `drizzle-kit push` atau `drizzle-kit migrate`
-* Jalankan proses generate dan push migrasi pertama untuk membuat tabel di database MySQL.
+  export const users = mysqlTable("users", {
+    id: int("id").primaryKey().autoincrement(),
+    name: varchar("name", { length: 255 }).notNull(),
+    email: varchar("email", { length: 255 }).notNull().unique(),
+    password: varchar("password", { length: 255 }).notNull(),
+    createdAt: timestamp("created_at").default(sql`CURRENT_TIMESTAMP`).notNull(),
+  });
+  ```
 
-### Langkah 6: Pembuatan Server Utama (ElysiaJS)
-* Di file `src/index.ts`:
-  * Impor `Elysia` dan buat instance aplikasi.
-  * Buat endpoint HTTP sederhana untuk verifikasi (misalnya: GET `/` yang mengembalikan status server).
-  * Buat endpoint CRUD dasar yang terhubung dengan database menggunakan Drizzle ORM untuk membaca dan menulis data pada tabel yang telah didefinisikan di Langkah 4.
-  * Jalankan server Elysia untuk mendengarkan (listen) pada port yang ditentukan di environment.
+### Langkah 3: Eksekusi Migrasi Database
+* Lakukan generate file migrasi SQL baru:
+  ```bash
+  bun run db:generate
+  ```
+* Push/terapkan perubahan tabel ke database MySQL lokal:
+  ```bash
+  bun run db:push
+  ```
 
-### Langkah 7: Pengujian & Validasi
-* Tambahkan script start/dev di `package.json` menggunakan hot reload bawaan Bun (`bun --watch src/index.ts`).
-* Verifikasi bahwa:
-  1. Aplikasi berjalan tanpa error runtime.
-  2. Endpoint REST API merespons dengan benar.
-  3. Operasi database (membaca/menulis data) berhasil dilakukan pada database MySQL.
+### Langkah 4: Buat Service Registrasi (`users-service.ts`)
+* Buat file baru di [src/services/users-service.ts](file:///d:/downloads/project/src/services/users-service.ts).
+* Buat fungsi/method `registerUser` yang menerima parameter `name`, `email`, dan `password`.
+* **Alur Logika**:
+  1. Cek apakah email sudah terdaftar di database menggunakan query select Drizzle ORM (misal `db.select().from(users).where(eq(users.email, email))`).
+  2. Jika email sudah ada, lemparkan error (*throw error*) dengan pesan `"Email sudah terdaftar"`.
+  3. Jika email belum terdaftar, lakukan hash password menggunakan `bcryptjs.hash(password, 10)`.
+  4. Masukkan data pengguna baru (name, email, hashed password) ke tabel `users` menggunakan query insert Drizzle ORM.
+  5. Kembalikan nilai sukses atau data yang menandakan pembuatan berhasil.
+
+### Langkah 5: Buat Route Registrasi (`users-route.ts`)
+* Buat file baru di [src/routes/users-route.ts](file:///d:/downloads/project/src/routes/users-route.ts).
+* Inisialisasi router Elysia baru (misal `const usersRoute = new Elysia({ prefix: "/api/users" })`).
+* Buat handler `POST "/"` (yang akan menjadi `POST /api/users` karena prefix):
+  * Gunakan skema validasi bawaan Elysia (`t.Object`) untuk memastikan request body memiliki properti `name`, `email`, dan `password` berupa string.
+  * Panggil method service `registerUser` di dalam blok `try...catch`.
+  * **Penanganan Sukses**:
+    * Set response status ke `201` (Created) dan kembalikan `{ "data": "OK" }`.
+  * **Penanganan Error**:
+    * Jika error pesan adalah `"Email sudah terdaftar"`, set response status ke `400` (Bad Request) dan kembalikan `{ "error": "Email sudah terdaftar" }`.
+    * Untuk error lainnya, tangani sebagai server error (HTTP 500) dan kembalikan pesan error generic.
+* Export default / export named router tersebut.
+
+### Langkah 6: Integrasikan Route ke Aplikasi Utama (`index.ts`)
+* Buka berkas [src/index.ts](file:///d:/downloads/project/src/index.ts).
+* Impor router `usersRoute` yang baru dibuat.
+* Sambungkan/daftarkan router tersebut ke instance utama Elysia menggunakan `.use()` (misal `.use(usersRoute)`).
 
 ---
 
-## 4. Kriteria Keberhasilan (Definition of Done)
-1. Terdapat file `package.json` dengan dependensi yang tepat dan script untuk menjalankan server serta migrasi.
-2. Drizzle ORM terkonfigurasi dengan driver `mysql2`.
-3. Skema tabel MySQL didefinisikan menggunakan Drizzle.
-4. Migrasi berhasil di-generate dan diterapkan ke database MySQL.
-5. Server ElysiaJS berjalan di runtime Bun dan memiliki minimal satu endpoint API yang melakukan query ke database MySQL secara sukses.
+## 4. Kriteria Pengujian (Verification Checklist)
+* [ ] Jalankan server local (`bun run dev`).
+* [ ] Lakukan request `POST /api/users` dengan email baru menggunakan alat uji HTTP (curl/Postman) dan pastikan mendapatkan response `{ "data": "OK" }` dengan status HTTP `201`.
+* [ ] Lakukan kembali request `POST /api/users` dengan email yang sama dan pastikan mendapatkan response `{ "error": "Email sudah terdaftar" }` dengan status HTTP `400`.
+* [ ] Verifikasi di database MySQL bahwa password tersimpan dalam bentuk terenkripsi hash (bukan plain-text).

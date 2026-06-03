@@ -2,8 +2,10 @@ import { Elysia, t } from "elysia";
 import { db } from "./db";
 import { todos } from "./db/schema";
 import { eq } from "drizzle-orm";
+import { usersRoute } from "./routes/users-route";
 
 const app = new Elysia()
+  .use(usersRoute)
   .get("/", () => ({ message: "Elysia + Drizzle + MySQL Server is running!" }))
   .group("/todos", (group) =>
     group
