@@ -1,0 +1,14 @@
+buatkan issue.md yang berisi planning untuk membuat ini:
+
+buat project baru di folder ini 
+
+menggunakan bun 
+
+dan gunakan dependency:
+- elysiajs
+- drizzle
+- mysql
+
+jangan terlalu low level dan high level
+cukup insturksi secara high level
+nanti documen planning akan digunakna oleh programmer lain atau model lain
