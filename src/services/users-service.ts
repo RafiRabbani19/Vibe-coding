@@ -86,4 +86,12 @@ export class UsersService {
       created_at: sessionUser.createdAt,
     };
   }
+
+  static async logoutUser(token: string) {
+    const [result] = await db.delete(sessions).where(eq(sessions.token, token));
+    if (result.affectedRows === 0) {
+      throw new Error("Unauthorized");
+    }
+  }
 }
+

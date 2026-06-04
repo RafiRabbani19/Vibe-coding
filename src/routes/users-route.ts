@@ -62,33 +62,54 @@ export const usersRoute = new Elysia({ prefix: "/api/users" })
       }),
     }
   )
-  .get(
-    "/current",
-    async ({ headers, set }) => {
-      try {
+  .group("", (app) =>
+    app
+      .derive(({ headers }) => {
         const authHeader = headers["authorization"];
-        if (!authHeader || !authHeader.startsWith("Bearer ")) {
-          set.status = 401;
-          return { error: "Unauthorized" };
-        }
-
-        const token = authHeader.substring(7);
+        const token = authHeader && authHeader.startsWith("Bearer ") ? authHeader.substring(7) : null;
+        return { token };
+      })
+      .onBeforeHandle(({ token, set }) => {
         if (!token) {
           set.status = 401;
           return { error: "Unauthorized" };
         }
+      })
+      .get(
+        "/current",
+        async ({ token, set }) => {
+          try {
+            const user = await UsersService.getCurrentUser(token as string);
+            set.status = 200;
+            return { data: user };
+          } catch (error: any) {
+            if (error.message === "Unauthorized") {
+              set.status = 401;
+              return { error: "Unauthorized" };
+            }
 
-        const user = await UsersService.getCurrentUser(token);
-        set.status = 200;
-        return { data: user };
-      } catch (error: any) {
-        if (error.message === "Unauthorized") {
-          set.status = 401;
-          return { error: "Unauthorized" };
+            set.status = 500;
+            return { error: error.message || "Internal Server Error" };
+          }
         }
+      )
+      .delete(
+        "/logout",
+        async ({ token, set }) => {
+          try {
+            await UsersService.logoutUser(token as string);
+            set.status = 200;
+            return { data: "OK" };
+          } catch (error: any) {
+            if (error.message === "Unauthorized") {
+              set.status = 401;
+              return { error: "Unauthorized" };
+            }
 
-        set.status = 500;
-        return { error: error.message || "Internal Server Error" };
-      }
-    }
+            set.status = 500;
+            return { error: error.message || "Internal Server Error" };
+          }
+        }
+      )
   );
+
