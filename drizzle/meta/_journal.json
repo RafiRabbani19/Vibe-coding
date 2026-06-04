@@ -15,6 +15,13 @@
       "when": 1780487302491,
       "tag": "0001_aspiring_boomerang",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1780570188331,
+      "tag": "0002_fast_ozymandias",
+      "breakpoints": true
     }
   ]
 }
