@@ -88,8 +88,10 @@ export class UsersService {
   }
 
   static async logoutUser(token: string) {
-    await UsersService.getCurrentUser(token);
-    await db.delete(sessions).where(eq(sessions.token, token));
+    const [result] = await db.delete(sessions).where(eq(sessions.token, token));
+    if (result.affectedRows === 0) {
+      throw new Error("Unauthorized");
+    }
   }
 }
 
