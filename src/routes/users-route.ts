@@ -91,4 +91,35 @@ export const usersRoute = new Elysia({ prefix: "/api/users" })
         return { error: error.message || "Internal Server Error" };
       }
     }
+  )
+  .delete(
+    "/logout",
+    async ({ headers, set }) => {
+      try {
+        const authHeader = headers["authorization"];
+        if (!authHeader || !authHeader.startsWith("Bearer ")) {
+          set.status = 401;
+          return { error: "Unauthorized" };
+        }
+
+        const token = authHeader.substring(7);
+        if (!token) {
+          set.status = 401;
+          return { error: "Unauthorized" };
+        }
+
+        await UsersService.logoutUser(token);
+        set.status = 200;
+        return { data: "OK" };
+      } catch (error: any) {
+        if (error.message === "Unauthorized") {
+          set.status = 401;
+          return { error: "Unauthorized" };
+        }
+
+        set.status = 500;
+        return { error: error.message || "Internal Server Error" };
+      }
+    }
   );
+

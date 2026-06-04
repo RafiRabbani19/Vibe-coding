@@ -86,4 +86,10 @@ export class UsersService {
       created_at: sessionUser.createdAt,
     };
   }
+
+  static async logoutUser(token: string) {
+    await UsersService.getCurrentUser(token);
+    await db.delete(sessions).where(eq(sessions.token, token));
+  }
 }
+
