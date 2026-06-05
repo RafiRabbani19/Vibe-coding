@@ -37,11 +37,10 @@ export class UsersService {
       .where(eq(users.email, data.email))
       .limit(1);
 
-    if (existingUsers.length === 0) {
+    const user = existingUsers[0];
+    if (!user) {
       throw new Error("Email atau password salah");
     }
-
-    const user = existingUsers[0];
 
     // 2. Bandingkan password
     const isPasswordValid = await bcryptjs.compare(data.password, user.password);
@@ -74,11 +73,10 @@ export class UsersService {
       .where(eq(sessions.token, token))
       .limit(1);
 
-    if (result.length === 0) {
+    const sessionUser = result[0];
+    if (!sessionUser) {
       throw new Error("Unauthorized");
     }
-
-    const sessionUser = result[0];
     return {
       id: sessionUser.id,
       name: sessionUser.name,
