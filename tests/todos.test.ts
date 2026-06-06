@@ -31,7 +31,7 @@ describe("Todos API", () => {
 
     // Verify it exists in db
     const listRes = await app.handle(new Request("http://localhost/todos"));
-    const list = await listRes.json();
+    const list = await listRes.json() as any;
     expect(list.length).toBe(1);
     expect(list[0].title).toBe("Buy groceries");
     expect(list[0].completed).toBe(false);
@@ -54,7 +54,7 @@ describe("Todos API", () => {
 
     // Verify it exists in db with completed: true
     const listRes = await app.handle(new Request("http://localhost/todos"));
-    const list = await listRes.json();
+    const list = await listRes.json() as any;
     expect(list.length).toBe(1);
     expect(list[0].completed).toBe(true);
   });
@@ -79,7 +79,7 @@ describe("Todos API", () => {
       completed: false,
     });
     const list = await db.select().from(todos).limit(1);
-    const id = list[0].id;
+    const id = list[0]!.id;
 
     const res = await app.handle(
       new Request(`http://localhost/todos/${id}`, {
@@ -97,7 +97,7 @@ describe("Todos API", () => {
 
     // Verify db content
     const listRes = await app.handle(new Request("http://localhost/todos"));
-    const updatedList = await listRes.json();
+    const updatedList = await listRes.json() as any;
     expect(updatedList[0].title).toBe("Updated Task");
     expect(updatedList[0].completed).toBe(true);
   });
@@ -109,7 +109,7 @@ describe("Todos API", () => {
       completed: false,
     });
     const list = await db.select().from(todos).limit(1);
-    const id = list[0].id;
+    const id = list[0]!.id;
 
     const res = await app.handle(
       new Request(`http://localhost/todos/${id}`, {
@@ -130,7 +130,7 @@ describe("Todos API", () => {
       completed: false,
     });
     const list = await db.select().from(todos).limit(1);
-    const id = list[0].id;
+    const id = list[0]!.id;
 
     const res = await app.handle(
       new Request(`http://localhost/todos/${id}`, {
@@ -143,7 +143,7 @@ describe("Todos API", () => {
 
     // Verify it is deleted
     const listRes = await app.handle(new Request("http://localhost/todos"));
-    const updatedList = await listRes.json();
+    const updatedList = await listRes.json() as any;
     expect(updatedList.length).toBe(0);
   });
 });

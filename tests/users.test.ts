@@ -97,7 +97,7 @@ describe("Users API", () => {
       })
     );
     expect(loginRes.status).toBe(200);
-    const body = await loginRes.json();
+    const body = await loginRes.json() as any;
     expect(body.data).toBeDefined();
   });
 
@@ -156,7 +156,7 @@ describe("Users API", () => {
         }),
       })
     );
-    const loginBody = await loginRes.json();
+    const loginBody = await loginRes.json() as any;
     const token = loginBody.data;
 
     const currentRes = await app.handle(
@@ -168,7 +168,7 @@ describe("Users API", () => {
       })
     );
     expect(currentRes.status).toBe(200);
-    const currentBody = await currentRes.json();
+    const currentBody = await currentRes.json() as any;
     expect(currentBody.data.email).toBe(email);
     expect(currentBody.data.name).toBe("Current User");
     expect(currentBody.data.password).toBeUndefined();
@@ -210,7 +210,7 @@ describe("Users API", () => {
         }),
       })
     );
-    const loginBody = await loginRes.json();
+    const loginBody = await loginRes.json() as any;
     const token = loginBody.data;
 
     const logoutRes = await app.handle(
