@@ -4,6 +4,15 @@ import { eq } from "drizzle-orm";
 import bcryptjs from "bcryptjs";
 
 export class UsersService {
+  /**
+   * Mendaftarkan pengguna baru ke dalam sistem.
+   * Fungsi ini akan mengecek apakah email sudah terdaftar, melakukan hashing pada password,
+   * dan menyimpan data pengguna ke database.
+   * 
+   * @param data - Objek yang berisi nama, email, dan password pengguna baru.
+   * @returns Objek dengan status success: true jika berhasil.
+   * @throws Error jika email sudah terdaftar.
+   */
   static async registerUser(data: { name: string; email: string; password: string }) {
     // 1. Periksa apakah email sudah terdaftar
     const existingUsers = await db
@@ -29,6 +38,15 @@ export class UsersService {
     return { success: true };
   }
 
+  /**
+   * Melakukan proses login pengguna.
+   * Fungsi ini akan memvalidasi email dan password. Jika valid, akan meng-generate
+   * token sesi unik (UUID) dan menyimpannya di database session.
+   * 
+   * @param data - Objek yang berisi nama, email, dan password pengguna untuk login.
+   * @returns Token sesi (UUID) berupa string yang digunakan untuk autentikasi.
+   * @throws Error jika email atau password salah.
+   */
   static async loginUser(data: { name: string; email: string; password: string }) {
     // 1. Cari user di database berdasarkan email
     const existingUsers = await db
@@ -60,6 +78,15 @@ export class UsersService {
     return token;
   }
 
+  /**
+   * Mengambil data profil pengguna yang sedang login berdasarkan token sesi.
+   * Fungsi ini akan melakukan join antara tabel sessions dan users untuk
+   * mendapatkan informasi pengguna yang memiliki token tersebut.
+   * 
+   * @param token - Token sesi autentikasi (Bearer token).
+   * @returns Objek profil pengguna (id, name, email, created_at).
+   * @throws Error "Unauthorized" jika sesi tidak ditemukan atau tidak valid.
+   */
   static async getCurrentUser(token: string) {
     const result = await db
       .select({
@@ -85,6 +112,13 @@ export class UsersService {
     };
   }
 
+  /**
+   * Melakukan proses logout dengan menghapus data sesi dari database.
+   * Ini akan membuat token autentikasi yang diberikan menjadi tidak berlaku.
+   * 
+   * @param token - Token sesi autentikasi yang akan dihapus.
+   * @throws Error "Unauthorized" jika token tidak ditemukan di database.
+   */
   static async logoutUser(token: string) {
     const [result] = await db.delete(sessions).where(eq(sessions.token, token));
     if (result.affectedRows === 0) {

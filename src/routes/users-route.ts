@@ -30,6 +30,17 @@ export const usersRoute = new Elysia({ prefix: "/api/users" })
         email: t.String({ maxLength: 255 }),
         password: t.String({ maxLength: 255 }),
       }),
+      response: {
+        201: t.Object({
+          data: t.String(),
+        }),
+        400: t.Object({
+          error: t.String(),
+        }),
+        500: t.Object({
+          error: t.String(),
+        }),
+      },
     }
   )
   .post(
@@ -60,6 +71,17 @@ export const usersRoute = new Elysia({ prefix: "/api/users" })
         email: t.String({ maxLength: 255 }),
         password: t.String({ maxLength: 255 }),
       }),
+      response: {
+        200: t.Object({
+          data: t.String(),
+        }),
+        400: t.Object({
+          error: t.String(),
+        }),
+        500: t.Object({
+          error: t.String(),
+        }),
+      },
     }
   )
   .group("", (app) =>
@@ -91,6 +113,24 @@ export const usersRoute = new Elysia({ prefix: "/api/users" })
             set.status = 500;
             return { error: error.message || "Internal Server Error" };
           }
+        },
+        {
+          response: {
+            200: t.Object({
+              data: t.Object({
+                id: t.Numeric(),
+                name: t.String(),
+                email: t.String(),
+                created_at: t.Any(),
+              }),
+            }),
+            401: t.Object({
+              error: t.String(),
+            }),
+            500: t.Object({
+              error: t.String(),
+            }),
+          },
         }
       )
       .delete(
@@ -109,6 +149,19 @@ export const usersRoute = new Elysia({ prefix: "/api/users" })
             set.status = 500;
             return { error: error.message || "Internal Server Error" };
           }
+        },
+        {
+          response: {
+            200: t.Object({
+              data: t.String(),
+            }),
+            401: t.Object({
+              error: t.String(),
+            }),
+            500: t.Object({
+              error: t.String(),
+            }),
+          },
         }
       )
   );
