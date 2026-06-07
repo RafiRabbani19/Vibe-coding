@@ -3,8 +3,21 @@ import { db } from "./db";
 import { todos } from "./db/schema";
 import { eq } from "drizzle-orm";
 import { usersRoute } from "./routes/users-route";
+import { swagger } from "@elysiajs/swagger";
 
 const app = new Elysia()
+  .use(
+    swagger({
+      path: "/swagger",
+      documentation: {
+        info: {
+          title: "To-Do & User Authentication API",
+          version: "1.0.0",
+          description: "API Documentation untuk project manajemen To-Do dan User Auth",
+        },
+      },
+    })
+  )
   .use(usersRoute)
   .get("/", () => ({ message: "Elysia + Drizzle + MySQL Server is running!" }))
   .group("/todos", (group) =>
