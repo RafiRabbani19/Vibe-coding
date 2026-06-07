@@ -22,16 +22,34 @@ const app = new Elysia()
   .get("/", () => ({ message: "Elysia + Drizzle + MySQL Server is running!" }))
   .group("/todos", (group) =>
     group
-      .get("/", async () => {
-        try {
-          return await db.select().from(todos);
-        } catch (error: any) {
-          return { error: error.message };
+      .get(
+        "/",
+        async ({ set }) => {
+          try {
+            return await db.select().from(todos);
+          } catch (error: any) {
+            set.status = 500;
+            return { error: error.message };
+          }
+        },
+        {
+          response: {
+            200: t.Array(
+              t.Object({
+                id: t.Numeric(),
+                title: t.String(),
+                completed: t.Boolean(),
+              })
+            ),
+            500: t.Object({
+              error: t.String(),
+            }),
+          },
         }
-      })
+      )
       .post(
         "/",
-        async ({ body }) => {
+        async ({ body, set }) => {
           try {
             await db.insert(todos).values({
               title: body.title,
@@ -39,6 +57,7 @@ const app = new Elysia()
             });
             return { success: true, message: "Todo created successfully" };
           } catch (error: any) {
+            set.status = 500;
             return { error: error.message };
           }
         },
@@ -47,11 +66,20 @@ const app = new Elysia()
             title: t.String(),
             completed: t.Optional(t.Boolean()),
           }),
+          response: {
+            200: t.Object({
+              success: t.Boolean(),
+              message: t.String(),
+            }),
+            500: t.Object({
+              error: t.String(),
+            }),
+          },
         }
       )
       .put(
         "/:id",
-        async ({ params, body }) => {
+        async ({ params, body, set }) => {
           try {
             const todoId = parseInt(params.id);
             await db
@@ -63,6 +91,7 @@ const app = new Elysia()
               .where(eq(todos.id, todoId));
             return { success: true, message: "Todo updated successfully" };
           } catch (error: any) {
+            set.status = 500;
             return { error: error.message };
           }
         },
@@ -74,16 +103,26 @@ const app = new Elysia()
             title: t.Optional(t.String()),
             completed: t.Optional(t.Boolean()),
           }),
+          response: {
+            200: t.Object({
+              success: t.Boolean(),
+              message: t.String(),
+            }),
+            500: t.Object({
+              error: t.String(),
+            }),
+          },
         }
       )
       .delete(
         "/:id",
-        async ({ params }) => {
+        async ({ params, set }) => {
           try {
             const todoId = parseInt(params.id);
             await db.delete(todos).where(eq(todos.id, todoId));
             return { success: true, message: "Todo deleted successfully" };
           } catch (error: any) {
+            set.status = 500;
             return { error: error.message };
           }
         },
@@ -91,6 +130,15 @@ const app = new Elysia()
           params: t.Object({
             id: t.String(),
           }),
+          response: {
+            200: t.Object({
+              success: t.Boolean(),
+              message: t.String(),
+            }),
+            500: t.Object({
+              error: t.String(),
+            }),
+          },
         }
       )
   );
