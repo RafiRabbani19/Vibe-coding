@@ -1,7 +1,7 @@
 # To-Do & User Authentication API
 
-## 📖 Tentang Aplikasi
-Aplikasi ini adalah backend RESTful API yang dibangun menggunakan **Bun** dan **ElysiaJS**. Aplikasi ini menyediakan fitur manajemen tugas (To-Do list) dan sistem autentikasi pengguna (Registrasi, Login, dan manajemen sesi) yang terhubung dengan database **MySQL** menggunakan **Drizzle ORM**.
+## 📖 Tentang
+Backend RESTful API yang dibangun menggunakan **Bun** dan **ElysiaJS**. Aplikasi ini menyediakan fitur manajemen tugas (To-Do list) dan sistem autentikasi pengguna (Registrasi, Login, dan manajemen sesi) yang terhubung dengan database **MySQL** menggunakan **Drizzle ORM**.
 
 ## 🏗️ Arsitektur & Struktur Folder
 Aplikasi ini menggunakan struktur yang memisahkan antara routing, service (business logic), dan konfigurasi database.
