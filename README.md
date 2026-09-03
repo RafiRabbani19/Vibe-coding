@@ -1,10 +1,9 @@
 # To-Do & User Authentication API
 
 ## 📖 Tentang
-Backend RESTful API yang dibangun menggunakan **Bun** dan **ElysiaJS**. Aplikasi ini menyediakan fitur manajemen tugas (To-Do list) dan sistem autentikasi pengguna (Registrasi, Login, dan manajemen sesi) yang terhubung dengan database **MySQL** menggunakan **Drizzle ORM**.
+Backend RESTful API yang dibangun menggunakan **Bun** dan **ElysiaJS** yang terhubung dengan database **MySQL** menggunakan **Drizzle ORM**.
 
 ## 🏗️ Arsitektur & Struktur Folder
-Aplikasi ini menggunakan struktur yang memisahkan antara routing, service (business logic), dan konfigurasi database.
 
 ```text
 ├── src/
@@ -36,7 +35,6 @@ Aplikasi ini menggunakan struktur yang memisahkan antara routing, service (busin
 * `DELETE /api/users/logout` - Logout pengguna / menghapus sesi. *(Membutuhkan header `Authorization: Bearer <token>`)*
 
 ## 🗄️ Schema Database
-Database menggunakan 3 tabel utama:
 
 1. **`todos`**
    * `id` (int, Primary Key, Auto Increment)
@@ -76,10 +74,10 @@ Database menggunakan 3 tabel utama:
 * **Database**: MySQL
 
 ## 📦 Library yang Digunakan
-* `elysia`: Web framework yang ringan dan cepat untuk Bun.
-* `drizzle-orm` & `drizzle-kit`: ORM (Object Relational Mapping) yang type-safe untuk TypeScript.
-* `mysql2`: Driver untuk koneksi ke database MySQL.
-* `bcryptjs`: Library untuk melakukan hashing password demi keamanan autentikasi.
+* `elysia`: 
+* `drizzle-orm` & `drizzle-kit`: 
+* `mysql2`:
+* `bcryptjs`:
 
 ## 🚀 Cara Run Aplikasinya
 Untuk menjalankan aplikasi dalam mode development (termasuk auto-reload saat ada perubahan file):
